@@ -2123,7 +2123,7 @@ int main() {
     preorder(kok);
     cout << endl;
     return 0;
-}`},{topic:"avl",title:"AVL silme: minDeger / maxDeger ve d\xF6nd\xFCrme",description:"Slayttaki sil fonksiyonu. \xD6nce d\xFC\u011F\xFCm bulunur: k\xFC\xE7\xFCkse silme sola, b\xFCy\xFCkse sa\u011Fa devredilir. Bulununca d\xF6rt durumdan biri uygulan\u0131r: \xE7ocu\u011Fu yoksa d\xFC\u011F\xFCm silinir; sadece sa\u011F ya da sadece sol \xE7ocu\u011Fu varsa \xE7ocu\u011Fun i\xE7eri\u011Fi aktif d\xFC\u011F\xFCme kopyalan\u0131r (*aktif = *aktif->sag) ve \xE7ocuk silinir; iki \xE7ocu\u011Fu varsa sa\u011F alt a\u011Fac\u0131n en k\xFC\xE7\xFCk de\u011Feri (minDeger) aktif d\xFC\u011F\xFCme yaz\u0131l\u0131r ve o de\u011Ferin as\u0131l d\xFC\u011F\xFCm\xFC sa\u011F alt a\u011Fa\xE7tan silinir. Arama aktif->sag \xFCzerinden ba\u015Flad\u0131\u011F\u0131 i\xE7in aktif d\xFC\u011F\xFCmdeki kopya silinmez. Son olarak dengesizlik kontrol edilir: 25 silinince k\xF6kte fark 2 olur ve sa\u011Fa d\xF6nd\xFCrme yap\u0131l\u0131r.",expect:`20 10 5 3 15 30 25 
+}`},{topic:"avl",title:"AVL silme: minDeger / maxDeger ve d\xF6nd\xFCrme",description:"Slayttaki sil fonksiyonu. \xD6nce d\xFC\u011F\xFCm bulunur: k\xFC\xE7\xFCkse silme sola, b\xFCy\xFCkse sa\u011Fa devredilir. Bulununca d\xF6rt durumdan biri uygulan\u0131r: \xE7ocu\u011Fu yoksa d\xFC\u011F\xFCm silinir; sadece sa\u011F ya da sadece sol \xE7ocu\u011Fu varsa \xE7ocu\u011Fun i\xE7eri\u011Fi d\xFC\u011F\xFCme kopyalan\u0131r (*d = *d->sag) ve \xE7ocuk silinir; iki \xE7ocu\u011Fu varsa sa\u011F alt a\u011Fac\u0131n en k\xFC\xE7\xFCk de\u011Feri (minDeger) d\xFC\u011F\xFCme yaz\u0131l\u0131r ve o de\u011Ferin as\u0131l d\xFC\u011F\xFCm\xFC sa\u011F alt a\u011Fa\xE7tan silinir. Arama d->sag \xFCzerinden ba\u015Flad\u0131\u011F\u0131 i\xE7in d\xFC\u011F\xFCmdeki kopya silinmez. Son olarak dengesizlik kontrol edilir: 25 silinince k\xF6kte fark 2 olur ve sa\u011Fa d\xF6nd\xFCrme yap\u0131l\u0131r.",expect:`20 10 5 3 15 30 25 
 3 30
 10 5 3 20 15 30 
 15 5 3 20 30 
@@ -2168,24 +2168,24 @@ Dugum* solaDondur(Dugum* buyukEbeveyn) {
     return sagCocuk;
 }
 
-Dugum* dengele(Dugum* aktif) {
-    int denge = dengesizlikYonu(aktif);
-    if (denge > 1) {                              // sol tarafta dengesizlik
-        if (dengesizlikYonu(aktif->sol) >= 0) {   // sol-sol durumu
-            return sagaDondur(aktif);
-        } else {                                  // sol-sa\u011F durumu
-            aktif->sol = solaDondur(aktif->sol);
-            return sagaDondur(aktif);
+Dugum* dengele(Dugum* d) {
+    int denge = dengesizlikYonu(d);
+    if (denge > 1) {
+        if (dengesizlikYonu(d->sol) >= 0) {
+            return sagaDondur(d);
+        } else {
+            d->sol = solaDondur(d->sol);
+            return sagaDondur(d);
         }
-    } else if (denge < -1) {                      // sa\u011F tarafta dengesizlik
-        if (dengesizlikYonu(aktif->sag) <= 0) {   // sa\u011F-sa\u011F durumu
-            return solaDondur(aktif);
-        } else {                                  // sa\u011F-sol durumu
-            aktif->sag = sagaDondur(aktif->sag);
-            return solaDondur(aktif);
+    } else if (denge < -1) {
+        if (dengesizlikYonu(d->sag) <= 0) {
+            return solaDondur(d);
+        } else {
+            d->sag = sagaDondur(d->sag);
+            return solaDondur(d);
         }
     }
-    return aktif;
+    return d;
 }
 
 int minDeger(Dugum* d) {
@@ -2210,31 +2210,31 @@ Dugum* ekle(Dugum* d, int veri) {
     return dengele(d);
 }
 
-Dugum* sil(int veri, Dugum* aktif) {
-    if (aktif == 0) {
-        return 0;                                    // aranan d\xFC\u011F\xFCm bulunamad\u0131
-    } else if (veri < aktif->veri) {
-        aktif->sol = sil(veri, aktif->sol);          // silme sola devrediliyor
-    } else if (veri > aktif->veri) {
-        aktif->sag = sil(veri, aktif->sag);          // silme sa\u011Fa devrediliyor
-    } else {                                         // arad\u0131\u011F\u0131m\u0131z d\xFC\u011F\xFCm\xFC bulduk
-        if (aktif->sol == 0 && aktif->sag == 0) {    // \xE7ocu\u011Fu yok
-            delete aktif;
-            aktif = 0;
-        } else if (aktif->sol == 0) {                // sadece sa\u011F \xE7ocuk var
-            Dugum* silinecek = aktif->sag;
-            *aktif = *aktif->sag;                    // sa\u011F \xE7ocu\u011Fun i\xE7eri\u011Fi aktif d\xFC\u011F\xFCme kopyalan\u0131r
-            delete silinecek;                        // sa\u011F \xE7ocuk silinir
-        } else if (aktif->sag == 0) {                // sadece sol \xE7ocuk var
-            Dugum* silinecek = aktif->sol;
-            *aktif = *aktif->sol;                    // sol \xE7ocu\u011Fun i\xE7eri\u011Fi aktif d\xFC\u011F\xFCme kopyalan\u0131r
-            delete silinecek;                        // sol \xE7ocuk silinir
-        } else {                                     // iki \xE7ocuk da var
-            aktif->veri = minDeger(aktif->sag);      // sa\u011Fdaki en k\xFC\xE7\xFCk de\u011Fer aktif d\xFC\u011F\xFCme yaz\u0131l\u0131r
-            aktif->sag = sil(aktif->veri, aktif->sag);   // o de\u011Ferin as\u0131l d\xFC\u011F\xFCm\xFC sa\u011F taraftan silinir
+Dugum* sil(Dugum* d, int veri) {
+    if (d == 0) {
+        return 0;
+    } else if (veri < d->veri) {
+        d->sol = sil(d->sol, veri);
+    } else if (veri > d->veri) {
+        d->sag = sil(d->sag, veri);
+    } else {
+        if (d->sol == 0 && d->sag == 0) {
+            delete d;
+            d = 0;
+        } else if (d->sol == 0) {
+            Dugum* silinecek = d->sag;
+            *d = *d->sag;
+            delete silinecek;
+        } else if (d->sag == 0) {
+            Dugum* silinecek = d->sol;
+            *d = *d->sol;
+            delete silinecek;
+        } else {
+            d->veri = minDeger(d->sag);
+            d->sag = sil(d->sag, d->veri);
         }
     }
-    return dengele(aktif);                           // silme yap\u0131ld\u0131, dengesizlik kontrol ediliyor
+    return dengele(d);
 }
 
 void preorder(Dugum* d) {
@@ -2256,14 +2256,14 @@ int main() {
     preorder(kok);
     cout << endl;
     cout << minDeger(kok) << " " << maxDeger(kok) << endl;
-    kok = sil(25, kok);
+    kok = sil(kok, 25);
     preorder(kok);
     cout << endl;
-    kok = sil(10, kok);
+    kok = sil(kok, 10);
     preorder(kok);
     cout << endl;
-    kok = sil(3, kok);
-    kok = sil(30, kok);
+    kok = sil(kok, 3);
+    kok = sil(kok, 30);
     preorder(kok);
     cout << endl;
     cout << minDeger(kok) << " " << maxDeger(kok) << endl;
